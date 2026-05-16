@@ -138,9 +138,82 @@ What you get per iOS version:
 
 `minimizeBehavior` (`'automatic' | 'never' | 'onScrollDown' | 'onScrollUp'`) only applies to the iOS 26 SwiftUI path; it's ignored on the legacy fallback.
 
-## Using with React Navigation
+## Using with React Navigation — native bar (`createLiquidGlassTabNavigator`)
 
-If you're using [`@react-navigation/bottom-tabs`](https://reactnavigation.org/docs/bottom-tab-navigator/), pass `LiquidGlassTabBar` as the `tabBar` prop. React Navigation handles routing, focus, deep linking, and screen lifecycles — `LiquidGlassTabBar` just renders the bar UI.
+If you want the **genuine** iOS 26 liquid glass tab bar wired up to React Navigation, use `createLiquidGlassTabNavigator`. It's a drop-in replacement for `createBottomTabNavigator` that renders `LiquidGlassTabView` under the hood.
+
+```tsx
+import { NavigationContainer } from '@react-navigation/native';
+import { createLiquidGlassTabNavigator } from 'rn-liquid-glass-bottom-tabs';
+
+const Tab = createLiquidGlassTabNavigator();
+
+export function Tabs() {
+  return (
+    <NavigationContainer>
+      <Tab.Navigator
+        screenOptions={{
+          tabBarTintColor: '#FF3B30',          // selected tab tint (bar-wide)
+          tabBarMinimizeBehavior: 'onScrollDown', // iOS 26 only
+        }}
+      >
+        <Tab.Screen
+          name="Home"
+          component={HomeScreen}
+          options={{ title: 'Home', sfSymbol: 'house.fill' }}
+        />
+        <Tab.Screen
+          name="Search"
+          component={SearchScreen}
+          options={{ title: 'Search', sfSymbol: 'magnifyingglass' }}
+        />
+        <Tab.Screen
+          name="Profile"
+          component={ProfileScreen}
+          options={{
+            title: 'Profile',
+            sfSymbol: 'person.fill',
+            badge: '3',
+          }}
+        />
+      </Tab.Navigator>
+    </NavigationContainer>
+  );
+}
+```
+
+### Per-screen `options`
+
+| Option                   | Type                                                              | Description                                                                  |
+| ------------------------ | ----------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `title`                  | `string`                                                          | Tab label. Falls back to the route name.                                     |
+| `sfSymbol`               | `string`                                                          | SF Symbol name for the tab icon (e.g. `'house.fill'`).                       |
+| `badge`                  | `string`                                                          | Badge text shown on the tab (e.g. `'3'`, `'NEW'`).                           |
+| `tabBarTintColor`        | `ColorValue`                                                      | Selected-tab tint. Bar-wide — set in `screenOptions`, override per-screen.   |
+| `tabBarMinimizeBehavior` | `'automatic' \| 'never' \| 'onScrollDown' \| 'onScrollUp'`        | Scroll-driven minimize behavior. iOS 26 only; ignored on the legacy fallback.|
+
+### What renders per iOS version
+
+| Version          | Bar                                                                 |
+| ---------------- | ------------------------------------------------------------------- |
+| iOS 26+          | SwiftUI `TabView` with the genuine liquid glass tab bar              |
+| iOS 13–25        | UIKit `UITabBarController` with the translucent system tab bar       |
+| Android / other  | Plain JS row (`LiquidGlassTabViewFallback`)                          |
+
+### What `tabBarTintColor` colors
+
+- **iOS 26**: selected tab's icon + label tint (`UIView.tintColor` on the SwiftUI host).
+- **iOS 13–25**: `UITabBar.tintColor` — selected tab's icon/label color.
+- **Android / JS fallback**: active tab label color.
+
+The glass background itself isn't tintable — liquid glass reads from whatever is behind it. Put a colored view behind your screens if you want the bar to look tinted.
+
+> [!NOTE]
+> `createLiquidGlassTabNavigator` requires `@react-navigation/native` as a peer dependency. It's marked optional in `peerDependenciesMeta`, so if you only use `LiquidGlassTabBar` you don't need to install React Navigation.
+
+## Using with React Navigation — custom bar (`LiquidGlassTabBar`)
+
+If you're using [`@react-navigation/bottom-tabs`](https://reactnavigation.org/docs/bottom-tab-navigator/) and want the **custom** draggable droplet bar instead of the native one, pass `LiquidGlassTabBar` as the `tabBar` prop. React Navigation handles routing, focus, deep linking, and screen lifecycles — `LiquidGlassTabBar` just renders the bar UI.
 
 ```tsx
 import { Text } from 'react-native';

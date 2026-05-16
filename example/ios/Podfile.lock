@@ -8,7 +8,7 @@ PODS:
   - hermes-engine (0.81.4):
     - hermes-engine/Pre-built (= 0.81.4)
   - hermes-engine/Pre-built (0.81.4)
-  - LiquidGlass (0.7.1):
+  - LiquidGlass (0.2.2):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2065,7 +2065,7 @@ SPEC CHECKSUMS:
   DGSwiftUtilities: 567f8d5ee618f0b7afb185b17aa45ff356315a0f
   FBLazyVector: 9e0cd874afd81d9a4d36679daca991b58b260d42
   hermes-engine: 35c763d57c9832d0eef764316ca1c4d043581394
-  LiquidGlass: 26f06c00ff9bdbcdddeed07a556560f2cd6dfbe7
+  LiquidGlass: b0092a947e45973b526d2d7b7d50c46452b9ca6f
   RCTDeprecation: 7487d6dda857ccd4cb3dd6ecfccdc3170e85dcbc
   RCTRequired: 54128b7df8be566881d48c7234724a78cb9b6157
   RCTTypeSafety: d2b07797a79e45d7b19e1cd2f53c79ab419fe217
@@ -2138,4 +2138,4 @@ SPEC CHECKSUMS:
 
 PODFILE CHECKSUM: 534471efccdc46116940ab2a6c68219311754539
 
-COCOAPODS: 1.15.2
+COCOAPODS: 1.16.2

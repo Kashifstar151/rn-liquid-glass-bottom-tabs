@@ -1,4 +1,6 @@
 import NativeLiquidGlassModule from './NativeLiquidGlassModule';
 
-export const isLiquidGlassSupported =
-  NativeLiquidGlassModule.getConstants().isLiquidGlassSupported;
+const constants = NativeLiquidGlassModule.getConstants();
+
+export const isLiquidGlassSupported = constants.isLiquidGlassSupported;
+export const isLegacyGlassSupported = constants.isLegacyGlassSupported;

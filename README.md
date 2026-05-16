@@ -11,7 +11,22 @@ A drop-in **iOS 26 liquid-glass bottom tab bar** for React Native — with a dra
 
 ## Demo
 
-▶️ **[Watch the demo](https://www.kapwing.com/videos/69fe53233c895a572773f0f9)**
+- ▶️ **[iOS 26 liquid glass](https://drive.google.com/file/d/1aJ9nUlMwGMXY9FzjzTVWavAMmHbVjHQk/view?usp=sharing)** — the genuine `UIGlassEffect` path on iOS 26+
+- ▶️ **[Legacy / fallback](https://www.kapwing.com/videos/69fe53233c895a572773f0f9)** — `UITabBarController` + `UIBlurEffect` on iOS 13–25
+
+## Which component should I use?
+
+This package ships **two** tab bars. Pick the one that matches what you want:
+
+| Want…                                                                                              | Use                       |
+| -------------------------------------------------------------------------------------------------- | ------------------------- |
+| The **exact** iOS 26 liquid glass tab bar (system look, SF Symbols, scroll-to-minimize, badges)    | **`LiquidGlassTabView`**  |
+| **Custom icons / labels** (any `ReactNode`), draggable droplet, ripple, custom animation & styling | **`LiquidGlassTabBar`**   |
+
+- **`LiquidGlassTabView`** is a thin wrapper around SwiftUI's native `TabView` on iOS 26 — you get Apple's tab bar exactly as it ships in iOS 26 apps. Icons are SF Symbol names (strings). On iOS < 26 it falls back to a `UITabBarController` (translucent system tab bar — the "previous liquid glass" look). On Android it falls back to a plain JS tab row.
+- **`LiquidGlassTabBar`** is a fully-JS tab bar built on top of `LiquidGlassView` / `UIGlassEffect`. Icons and labels are arbitrary `ReactNode` (use any icon library, emoji, images). You get the draggable droplet, ripple animation, and full styling/animation control — but it's *your* bar, not the system one.
+
+If you're integrating with React Navigation and want the standard iOS tab bar UX, use **`createLiquidGlassTabNavigator`** (built on `LiquidGlassTabView`). If you want a bespoke, branded tab bar, use **`LiquidGlassTabBar`** as the navigator's `tabBar` prop.
 
 ## Highlights
 
@@ -21,13 +36,16 @@ A drop-in **iOS 26 liquid-glass bottom tab bar** for React Native — with a dra
 - 🪄 **Magnify on grab** — pill grows symmetrically (top/bottom/left/right) the moment you start dragging
 - ⚙️ **Configurable animation** — spring or timing, with full config passthrough
 - 🎨 **Customizable** — tint color, active tint color, color scheme, pill border radius, snap threshold
-- 📱 Graceful fallback to a plain row on iOS < 26 / Android
+- 📱 **3-tier fallback** — iOS 26 liquid glass → iOS 13–25 `UIBlurEffect` materials / `UITabBarController` → plain JS row on Android
 
 Also re-exports the underlying primitives so you can build other glass UIs:
 
+- `LiquidGlassTabView` — native SwiftUI tab view (iOS 26) with `UITabBarController` fallback
 - `LiquidGlassView` — single glass surface
 - `LiquidGlassContainerView` — merges sibling glass elements (the morph effect)
-- `isLiquidGlassSupported` — runtime feature flag
+- `createLiquidGlassTabNavigator` — React Navigation integration for the native tab view
+- `isLiquidGlassSupported` — true when iOS 26 liquid glass APIs are available
+- `isLegacyGlassSupported` — true when the UIKit fallback (`UIBlurEffect` / `UITabBarController`) is available (any iOS)
 
 ## Installation
 
@@ -77,6 +95,48 @@ export function BottomTabs() {
 ```
 
 Icons and labels are arbitrary `ReactNode` — bring your own icon library (Ionicons, Lucide, SF Symbols, emoji, anything).
+
+## Quick start — `LiquidGlassTabView` (native, system look)
+
+Use this if you want the **exact** iOS 26 liquid glass tab bar. Icons are SF Symbol names.
+
+```tsx
+import { useState } from 'react';
+import { View, Text } from 'react-native';
+import { LiquidGlassTabView } from 'rn-liquid-glass-bottom-tabs';
+
+export function NativeTabs() {
+  const [selectedKey, setSelectedKey] = useState('home');
+
+  return (
+    <LiquidGlassTabView
+      tabs={[
+        { key: 'home',    title: 'Home',    sfSymbol: 'house.fill' },
+        { key: 'search',  title: 'Search',  sfSymbol: 'magnifyingglass' },
+        { key: 'profile', title: 'Profile', sfSymbol: 'person.fill', badge: '3' },
+      ]}
+      selectedKey={selectedKey}
+      onTabChange={setSelectedKey}
+      minimizeBehavior="onScrollDown"
+      tintColor="#007AFF"
+    >
+      <View><Text>Home screen</Text></View>
+      <View><Text>Search screen</Text></View>
+      <View><Text>Profile screen</Text></View>
+    </LiquidGlassTabView>
+  );
+}
+```
+
+What you get per iOS version:
+
+| iOS version       | What renders                                                     |
+| ----------------- | ---------------------------------------------------------------- |
+| iOS 26+           | SwiftUI `TabView` with the genuine liquid glass tab bar          |
+| iOS 13–25         | UIKit `UITabBarController` with the translucent system tab bar   |
+| Android / other   | Plain JS tab row (`LiquidGlassTabViewFallback`)                  |
+
+`minimizeBehavior` (`'automatic' | 'never' | 'onScrollDown' | 'onScrollUp'`) only applies to the iOS 26 SwiftUI path; it's ignored on the legacy fallback.
 
 ## Using with React Navigation
 
@@ -223,7 +283,10 @@ import { LiquidGlassView } from 'rn-liquid-glass-bottom-tabs';
 ```
 
 > [!NOTE]
-> On unsupported iOS versions (< 26) and on Android, `LiquidGlassView` renders as a normal `View` without effects — your fallback styles will show through.
+> **Fallback behavior** (iOS only — Android always renders a plain `View`):
+> - iOS 26+ → real liquid glass via `UIGlassEffect`
+> - iOS 13–25 → `UIBlurEffect` with system materials (`systemUltraThinMaterial` for `regular`, `systemThinMaterial` for `clear`) — the "previous liquid glass" look
+> - Use `isLiquidGlassSupported` to detect the genuine iOS 26 path; use `isLegacyGlassSupported` to detect any iOS (legacy or new). Both are `false` on Android.
 
 ## Credits
 

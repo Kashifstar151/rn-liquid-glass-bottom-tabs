@@ -11,7 +11,7 @@ export { LiquidGlassContainerView } from './LiquidGlassContainerView';
 export { type NativeProps as LiquidGlassContainerViewProps } from './LiquidGlassViewContainerNativeComponent';
 
 /**
- * LiquidGlassTabBar
+ * LiquidGlassTabBar (custom JS tab bar)
  */
 export { LiquidGlassTabBar } from './LiquidGlassTabBar';
 export type {
@@ -21,6 +21,27 @@ export type {
 } from './LiquidGlassTabBar';
 
 /**
+ * LiquidGlassTabView (native iOS 26 tab view)
+ */
+export { LiquidGlassTabView } from './LiquidGlassTabView';
+export type {
+  LiquidGlassTabViewProps,
+  LiquidGlassTabViewItem,
+} from './LiquidGlassTabView';
+
+/**
+ * React Navigation integration
+ */
+export { createLiquidGlassTabNavigator } from './createLiquidGlassTabNavigator';
+export type {
+  LiquidGlassTabNavigationOptions,
+  LiquidGlassTabNavigationEventMap,
+} from './createLiquidGlassTabNavigator';
+
+/**
  * Utilities
  */
-export { isLiquidGlassSupported } from './isLiquidGlassSupported';
+export {
+  isLiquidGlassSupported,
+  isLegacyGlassSupported,
+} from './isLiquidGlassSupported';

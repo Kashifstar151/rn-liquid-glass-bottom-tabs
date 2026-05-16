@@ -12,11 +12,11 @@ import {
 import {
   LiquidGlassView,
   LiquidGlassContainerView,
-  LiquidGlassTabBar,
+  LiquidGlassTabView,
   isLiquidGlassSupported,
   type LiquidGlassViewProps,
 } from 'rn-liquid-glass-bottom-tabs';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import * as DropdownMenu from 'zeego/dropdown-menu';
 
 function DropdownMenuButton({ title }: { title?: string }) {
@@ -55,11 +55,40 @@ function LiquidToolBar() {
 const AnimatedLiquidGlassView =
   Animated.createAnimatedComponent(LiquidGlassView);
 
+const TABS = [
+  { key: 'Analytics', title: 'Analytics', sfSymbol: 'house.fill' },
+  { key: 'searching', title: 'Searching', sfSymbol: 'magnifyingglass' },
+  { key: 'profile', title: 'Profile', sfSymbol: 'person.crop.circle.fill' },
+  { key: 'setting', title: 'Settings', sfSymbol: 'person.crop.circle.fill' },
+
+];
+
 export default function App() {
+  const [selectedKey, setSelectedKey] = useState('home');
+
+  return (
+    <LiquidGlassTabView
+      style={styles.flex}
+      tabs={TABS}
+      selectedKey={selectedKey}
+      onTabChange={setSelectedKey}
+    >
+
+    </LiquidGlassTabView>
+  );
+}
+
+function Screen({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
   const { height } = useWindowDimensions();
 
   return (
-    <>
+    <View style={styles.flex}>
       <ImageBackground
         style={{
           alignItems: 'center',
@@ -70,52 +99,14 @@ export default function App() {
         }}
         source={require('./images/image126.png')}
       />
-      {/* <ScrollView style={styles.container}>
-        <WeatherWidgets />
-        <Button />
-        <MergingCircles />
-      </ScrollView> */}
-      <BottomTabBarExample />
-
-      <LiquidToolBar />
-    </>
-  );
-}
-
-function BottomTabBarExample() {
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  const tabs = [
-    {
-      key: 'home',
-      icon: <Text style={styles.tabIcon}>🏠</Text>,
-      label: <Text style={styles.tabLabel}>Home</Text>,
-    },
-    {
-      key: 'search',
-      icon: <Text style={styles.tabIcon}>🔍</Text>,
-      label: <Text style={styles.tabLabel}>Search</Text>,
-    },
-    {
-      key: 'profile',
-      icon: <Text style={styles.tabIcon}>👤</Text>,
-      label: <Text style={styles.tabLabel}>Profile</Text>,
-    },
-  ];
-
-  return (
-    <LiquidGlassTabBar
-      tabs={tabs}
-      activeIndex={activeIndex}
-      onTabPress={setActiveIndex}
-      draggable
-      animation={{
-        type: 'spring',
-        config: { damping: 16, stiffness: 220, mass: 0.8 },
-      }}
-      pillBorderRadius={28}
-      style={styles.tabBar}
-    />
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.screenContent}
+      >
+        <Text style={styles.screenTitle}>{title}</Text>
+        {children}
+      </ScrollView>
+    </View>
   );
 }
 
@@ -237,25 +228,37 @@ function MergingCircles() {
           justifyContent: 'center',
         }}
       >
-        <AnimatedLiquidGlassView style={styles.circle} effect="clear">
+        {/* <AnimatedLiquidGlassView style={styles.circle} effect="clear">
           <Text style={{ fontSize: 30, color: 'white' }}>1</Text>
-        </AnimatedLiquidGlassView>
-        <AnimatedLiquidGlassView
+        </AnimatedLiquidGlassView> */}
+        {/* <AnimatedLiquidGlassView
           effect="clear"
           style={[styles.circle, { transform: [{ translateX }] }]}
         >
           <Text style={{ fontSize: 30, color: 'white' }}>2</Text>
-        </AnimatedLiquidGlassView>
+        </AnimatedLiquidGlassView> */}
       </LiquidGlassContainerView>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+  },
   container: {
     flex: 1,
     paddingTop: 60,
     paddingHorizontal: 20,
+  },
+  screenContent: {
+    paddingBottom: 220,
+  },
+  screenTitle: {
+    color: 'white',
+    fontSize: 34,
+    fontWeight: '700',
+    marginBottom: 20,
   },
 
   box: {

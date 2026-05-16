@@ -19,11 +19,20 @@ import UIKit
   }
 #endif
 
+  /// UIBlurEffect style used when iOS 26's UIGlassEffect is unavailable.
+  /// Closest "previous liquid glass" look on iOS 13–25.
+  var legacyBlurStyle: UIBlurEffect.Style? {
+    switch self {
+    case .regular:
+      return .systemUltraThinMaterial
+    case .clear:
+      return .systemThinMaterial
+    case .none:
+      return nil
+    }
+  }
 }
 
-#if compiler(>=6.2)
-
-@available(iOS 26.0, tvOS 26.0, *)
 @objc public class LiquidGlassViewImpl: UIVisualEffectView {
   private var isFirstMount: Bool = true
   @objc public var effectTintColor: UIColor?
@@ -39,24 +48,21 @@ import UIKit
     }
   }
 
-
   @objc public func setupView() {
-    guard #available(iOS 26.0, tvOS 26.0, *) else {
+#if compiler(>=6.2)
+    if #available(iOS 26.0, tvOS 26.0, *),
+       let glassEffectClass = NSClassFromString("UIGlassEffect") as? NSObject.Type,
+       glassEffectClass.responds(to: Selector(("effectWithStyle:"))) {
+      applyLiquidGlassEffect()
       return
     }
+#endif
+    applyLegacyBlurEffect()
+  }
 
-    // Runtime check to ensure UIGlassEffect is available
-    // This handles cases where early iOS 26 beta releases may not have this API
-    guard let glassEffectClass = NSClassFromString("UIGlassEffect") as? NSObject.Type else {
-      return
-    }
-    
-    // Verify that the effectWithStyle: selector is available
-    // This provides an additional safety check for early beta versions
-    guard glassEffectClass.responds(to: Selector(("effectWithStyle:"))) else {
-      return
-    }
-
+#if compiler(>=6.2)
+  @available(iOS 26.0, tvOS 26.0, *)
+  private func applyLiquidGlassEffect() {
     guard let preferredStyle = style.converted else {
       UIView.animate {
         // TODO: Looks like only assigning nil is not working, check this after stable iOS 26 is rolled out.
@@ -72,7 +78,6 @@ import UIKit
     if isFirstMount {
       self.effect = glassEffect
     } else {
-      // Animate only the effect is changed after first mount.
       UIView.animate { self.effect = glassEffect }
     }
 
@@ -84,10 +89,24 @@ import UIKit
     // lifetime of this view. Force it back on so touches always reach children.
     self.contentView.isUserInteractionEnabled = true
   }
-}
-
-#else
-
-@objc public class LiquidGlassViewImpl: UIView {}
-
 #endif
+
+  private func applyLegacyBlurEffect() {
+    guard let blurStyle = style.legacyBlurStyle else {
+      UIView.animate { self.effect = nil }
+      return
+    }
+    let blur = UIBlurEffect(style: blurStyle)
+    if isFirstMount {
+      self.effect = blur
+    } else {
+      UIView.animate { self.effect = blur }
+    }
+    if let tint = effectTintColor {
+      self.contentView.backgroundColor = tint.withAlphaComponent(0.2)
+    } else {
+      self.contentView.backgroundColor = .clear
+    }
+    self.contentView.isUserInteractionEnabled = true
+  }
+}

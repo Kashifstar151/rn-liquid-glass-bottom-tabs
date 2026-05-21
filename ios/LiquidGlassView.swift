@@ -93,14 +93,22 @@ import UIKit
 
   private func applyLegacyBlurEffect() {
     guard let blurStyle = style.legacyBlurStyle else {
-      UIView.animate { self.effect = nil }
+      if #available(iOS 17.0, *) {
+        UIView.animate { self.effect = nil }
+      } else {
+        self.effect = nil
+      }
       return
     }
     let blur = UIBlurEffect(style: blurStyle)
     if isFirstMount {
       self.effect = blur
     } else {
-      UIView.animate { self.effect = blur }
+      if #available(iOS 17.0, *) {
+        UIView.animate { self.effect = blur }
+      } else {
+        self.effect = blur
+      }
     }
     if let tint = effectTintColor {
       self.contentView.backgroundColor = tint.withAlphaComponent(0.2)

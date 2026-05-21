@@ -55,6 +55,10 @@ npm-debug.log
 yarn-debug.log
 yarn-error.log
 
+# npm lockfile (this project uses Yarn) and packed tarballs
+package-lock.json
+*.tgz
+
 # BUCK
 buck-out/
 \.buckd/

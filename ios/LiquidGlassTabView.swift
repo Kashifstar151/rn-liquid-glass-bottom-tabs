@@ -15,8 +15,14 @@ import UIKit
 }
 
 // Renders an arbitrary UIView as a UIViewController, so we can drop a
-// React-Native child view into a UITabBarController's `viewControllers`.
-private class TabContentViewController: UIViewController {
+// React-Native child view into a UITabBarController's `viewControllers` (iOS < 26)
+// or a SwiftUI `TabView` via `UIViewControllerRepresentable` (iOS 26+).
+//
+// View-controller containment is what keeps the React Native view a first-class
+// hosted view: RN's mounting layer continues to size the child's subtree from
+// the shadow tree. Wrapping the bare UIView in a `UIViewRepresentable` instead
+// detaches it from that layout pass, which collapses or stretches the content.
+final class TabContentViewController: UIViewController {
   let contentView: UIView
 
   init(contentView: UIView) {
@@ -48,30 +54,26 @@ import SwiftUI
 
 @available(iOS 26.0, tvOS 26.0, *)
 class LiquidGlassTabViewModel: ObservableObject {
-  @Published var children: [UIView] = []
+  /// One view controller per tab, each hosting a React Native screen. Holding
+  /// view controllers (rather than bare views) lets SwiftUI perform proper
+  /// child-VC containment so RN keeps laying out the screen.
+  @Published var children: [UIViewController] = []
   @Published var items: [LiquidGlassTabItemData] = []
   @Published var selectedKey: String = ""
   @Published var minimizeBehavior: String = "automatic"
   var onTabSelected: ((String) -> Void)?
 }
 
-/// Hosts a React Native child view inside SwiftUI. The extra wrapper keeps
-/// SwiftUI from directly driving the RN view's layout, which causes artifacts.
+/// Hosts a React Native screen inside SwiftUI through view-controller
+/// containment. SwiftUI calls `addChild`/`didMove(toParent:)` on the vended
+/// controller, so the RN view stays a first-class hosted view and is laid out
+/// by React Native's mounting layer.
 @available(iOS 26.0, tvOS 26.0, *)
-struct RNTabContentView: UIViewRepresentable {
-  let view: UIView
+struct RNTabContentVC: UIViewControllerRepresentable {
+  let viewController: UIViewController
 
-  func makeUIView(context: Context) -> UIView {
-    let wrapper = UIView()
-    wrapper.backgroundColor = .clear
-    wrapper.addSubview(view)
-    return wrapper
-  }
-
-  func updateUIView(_ uiView: UIView, context: Context) {
-    view.frame = uiView.bounds
-    view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-  }
+  func makeUIViewController(context: Context) -> UIViewController { viewController }
+  func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
 }
 
 @available(iOS 26.0, tvOS 26.0, *)
@@ -102,7 +104,7 @@ struct LiquidGlassTabViewContent: View {
       ForEach(Array(model.items.enumerated()), id: \.element.key) { index, item in
         Tab(item.title, systemImage: item.sfSymbol, value: item.key) {
           if index < model.children.count {
-            RNTabContentView(view: model.children[index])
+            RNTabContentVC(viewController: model.children[index])
               .ignoresSafeArea(.container, edges: .all)
           }
         }
@@ -213,10 +215,11 @@ struct LiquidGlassTabViewContent: View {
   @objc public func insertChild(_ view: UIView, at index: Int) {
 #if compiler(>=6.2)
     if #available(iOS 26.0, tvOS 26.0, *) {
+      let vc = TabContentViewController(contentView: view)
       if index >= model.children.count {
-        model.children.append(view)
+        model.children.append(vc)
       } else {
-        model.children.insert(view, at: index)
+        model.children.insert(vc, at: index)
       }
       return
     }

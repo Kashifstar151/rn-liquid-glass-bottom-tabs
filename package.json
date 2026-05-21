@@ -1,6 +1,6 @@
 {
   "name": "rn-liquid-glass-bottom-tabs",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Liquid Glass bottom tab bar for React Native (iOS 26+)",
   "homepage": "https://github.com/Kashifstar151/rn-liquid-glass-bottom-tabs#readme",
   "main": "./lib/module/index.js",

@@ -28,7 +28,11 @@ export type LiquidGlassTabNavigationOptions = {
   /** Selected-tab tint color. Bar-wide — read from the focused route. */
   tabBarTintColor?: ColorValue;
   /** Scroll-driven minimize behavior. iOS 26 only; ignored on the fallback. */
-  tabBarMinimizeBehavior?: 'automatic' | 'never' | 'onScrollDown' | 'onScrollUp';
+  tabBarMinimizeBehavior?:
+    | 'automatic'
+    | 'never'
+    | 'onScrollDown'
+    | 'onScrollUp';
 };
 
 export type LiquidGlassTabNavigationEventMap = {

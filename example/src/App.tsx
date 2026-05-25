@@ -21,7 +21,7 @@ const SCREENS = [
 
 function DemoScreen({ bg, label }: { bg: string; label: string }) {
   return (
-    <View style={[styles.flex, { backgroundColor: bg }]}>
+    <View collapsable={false} style={[styles.flex, { backgroundColor: bg }]}>
       <View style={demoStyles.markerBox}>
         <Text style={demoStyles.markerText}>120pt box</Text>
       </View>

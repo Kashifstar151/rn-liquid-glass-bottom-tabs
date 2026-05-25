@@ -120,13 +120,30 @@ export function NativeTabs() {
       minimizeBehavior="onScrollDown"
       tintColor="#007AFF"
     >
-      <View><Text>Home screen</Text></View>
-      <View><Text>Search screen</Text></View>
-      <View><Text>Profile screen</Text></View>
+      <View collapsable={false}><Text>Home screen</Text></View>
+      <View collapsable={false}><Text>Search screen</Text></View>
+      <View collapsable={false}><Text>Profile screen</Text></View>
     </LiquidGlassTabView>
   );
 }
 ```
+
+> [!IMPORTANT]
+> **Wrap each tab screen's root view in `collapsable={false}`.**
+>
+> **Problem:** `LiquidGlassTabView` (and `createLiquidGlassTabNavigator`, which is built on it) host your React Native screens inside native iOS `UIViewController`s. React Native's view-flattening optimization can collapse a screen's outermost `<View>` away to save a layer — but that leaves the hosting view controller with no view to mount, so the screen renders **blank** or with broken/stretched layout.
+>
+> **Solution:** Add `collapsable={false}` to the **outermost view of every screen**. This pins the root view so it can't be flattened, guaranteeing the native side always has a view to host.
+>
+> ```tsx
+> function HomeScreen() {
+>   return (
+>     <View collapsable={false} style={{ flex: 1 }}>
+>       {/* your screen content */}
+>     </View>
+>   );
+> }
+> ```
 
 What you get per iOS version:
 
@@ -181,6 +198,9 @@ export function Tabs() {
   );
 }
 ```
+
+> [!IMPORTANT]
+> Each screen `component` must have `collapsable={false}` on its **outermost view**, otherwise React Native may flatten the root view away and the screen renders blank inside the native view controller. See [the note above](#quick-start--liquidglasstabview-native-system-look) for the full explanation.
 
 ### Per-screen `options`
 

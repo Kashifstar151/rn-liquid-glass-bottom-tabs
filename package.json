@@ -1,18 +1,20 @@
 {
   "name": "rn-liquid-glass-bottom-tabs",
   "version": "0.3.4",
-  "description": "Liquid Glass bottom tab bar for React Native (iOS 26+)",
+  "description": "Native iOS 26 liquid-glass bottom tabs for React Native — draggable droplet pill, ripple animation, React Navigation integration, 3-tier fallback",
   "homepage": "https://github.com/Kashifstar151/rn-liquid-glass-bottom-tabs#readme",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
   "exports": {
     ".": {
+      "react-native": "./src/index.tsx",
       "source": "./src/index.tsx",
       "types": "./lib/typescript/src/index.d.ts",
       "default": "./lib/module/index.js"
     },
     "./package.json": "./package.json"
   },
+  "sideEffects": false,
   "files": [
     "src",
     "lib",
@@ -44,13 +46,30 @@
   "keywords": [
     "react-native",
     "ios",
-    "android"
+    "ios-26",
+    "android",
+    "liquid-glass",
+    "glass-effect",
+    "glassmorphism",
+    "bottom-tabs",
+    "bottom-navigation",
+    "tab-bar",
+    "tab-navigator",
+    "react-navigation",
+    "native",
+    "fabric",
+    "new-architecture",
+    "swiftui",
+    "blur-effect",
+    "ui-components",
+    "animation",
+    "draggable"
   ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Kashifstar151/rn-liquid-glass-bottom-tabs.git"
   },
-  "author": "kashif8299",
+  "author": "Kashif Khan",
   "license": "MIT",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
@@ -83,9 +102,9 @@
     "typescript": "^5.8.3"
   },
   "peerDependencies": {
-    "@react-navigation/native": "*",
-    "react": "*",
-    "react-native": "*"
+    "@react-navigation/native": ">=6.0",
+    "react": ">=18.0",
+    "react-native": ">=0.80"
   },
   "peerDependenciesMeta": {
     "@react-navigation/native": {
@@ -157,7 +176,7 @@
     "type": "all",
     "jsSrcsDir": "src",
     "android": {
-      "javaPackageName": "com.callstack.liquidglass"
+      "javaPackageName": "com.rnliquidglass"
     },
     "ios": {
       "componentProvider": {

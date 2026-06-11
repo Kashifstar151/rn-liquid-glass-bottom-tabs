@@ -1,51 +1,61 @@
 <div align="center">
-  <h1>rn-liquid-glass-bottom-tabs 💧</h1>
+  <h1>rn-liquid-glass-bottom-tabs</h1>
 
-[![npm version](https://img.shields.io/npm/v/rn-liquid-glass-bottom-tabs?style=for-the-badge)](https://www.npmjs.org/package/rn-liquid-glass-bottom-tabs)
-[![npm downloads](https://img.shields.io/npm/dm/rn-liquid-glass-bottom-tabs.svg?style=for-the-badge)](https://www.npmjs.org/package/rn-liquid-glass-bottom-tabs)
-[![mit licence](https://img.shields.io/dub/l/vibe-d.svg?style=for-the-badge)](https://github.com/Kashifstar151/rn-liquid-glass-bottom-tabs/blob/main/LICENSE)
+[![npm](https://img.shields.io/npm/v/rn-liquid-glass-bottom-tabs?style=flat-square&color=0078D4)](https://www.npmjs.org/package/rn-liquid-glass-bottom-tabs)
+[![npm downloads](https://img.shields.io/npm/dm/rn-liquid-glass-bottom-tabs?style=flat-square&color=0078D4)](https://www.npmjs.org/package/rn-liquid-glass-bottom-tabs)
+[![CI](https://img.shields.io/github/actions/workflow/status/Kashifstar151/rn-liquid-glass-bottom-tabs/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Kashifstar151/rn-liquid-glass-bottom-tabs/actions)
+[![license](https://img.shields.io/npm/l/rn-liquid-glass-bottom-tabs?style=flat-square)](./LICENSE)
 
-A drop-in **iOS 26 liquid-glass bottom tab bar** for React Native — with a draggable droplet pill, ripple animation, and configurable spring/timing animations.
+**Native iOS 26 liquid-glass bottom tabs for React Native.**  
+Draggable droplet pill · Ripple animation · React Navigation drop-in · 3-tier fallback.
 
 </div>
 
+---
+
 ## Demo
 
-- ▶️ **[iOS 26 liquid glass](https://drive.google.com/file/d/1aJ9nUlMwGMXY9FzjzTVWavAMmHbVjHQk/view?usp=sharing)** — the genuine `UIGlassEffect` path on iOS 26+
-- ▶️ **[Legacy / fallback](https://www.kapwing.com/videos/69fe53233c895a572773f0f9)** — `UITabBarController` + `UIBlurEffect` on iOS 13–25
+| iOS 26 — native `UIGlassEffect` | iOS 13–25 — `UITabBarController` fallback |
+| --- | --- |
+| [▶ Watch on Google Drive](https://drive.google.com/file/d/1aJ9nUlMwGMXY9FzjzTVWavAMmHbVjHQk/view?usp=sharing) | [▶ Watch on Kapwing](https://www.kapwing.com/videos/69fe53233c895a572773f0f9) |
+
+## Features
+
+- 💧 **Native iOS 26 liquid glass** — wraps Apple's `UIGlassEffect` directly via Fabric / New Architecture
+- 👆 **Drag-to-select** — swipe across tabs; the droplet pill follows your finger and snaps to the nearest tab on release
+- 🌊 **Ripple animation** — tabs flex and scale as the droplet passes over them, like water deforming what's underneath
+- 🪄 **Magnify on grab** — pill grows symmetrically the moment you start dragging
+- ⚙️ **Configurable animation** — spring or timing, with full config passthrough to `Animated`
+- 🎨 **Fully customizable** — tint color, color scheme, pill border radius, snap threshold, arbitrary icon/label `ReactNode`
+- 📱 **3-tier fallback** — iOS 26 `UIGlassEffect` → iOS 13–25 `UIBlurEffect` / `UITabBarController` → plain JS row on Android
+- 🧭 **React Navigation integration** — `createLiquidGlassTabNavigator` is a drop-in for `createBottomTabNavigator`
+
+## Requirements
+
+| Requirement | Minimum |
+| --- | --- |
+| React Native | **≥ 0.80** with New Architecture (Fabric) enabled |
+| Xcode | **26** |
+| iOS at runtime | 13+ (liquid glass requires iOS 26+) |
+| React | ≥ 18 |
+
+> **New Architecture:** This library uses Fabric native components and TurboModules. If you are still on the old architecture, [follow the migration guide](https://reactnative.dev/docs/new-architecture-intro) before installing.
+
+> **Expo:** Not compatible with Expo Go. Use a [development build](https://docs.expo.dev/develop/development-builds/introduction/) or [Expo Prebuild](https://docs.expo.dev/workflow/prebuild/) (bare workflow). See [Expo](#expo) below.
+
+> **Android:** Gets a plain JavaScript tab row — the same API works everywhere; only the glass effect is iOS-only.
 
 ## Which component should I use?
 
-This package ships **two** tab bars. Pick the one that matches what you want:
+| Want… | Use |
+| --- | --- |
+| The **exact** iOS 26 liquid glass tab bar (system look, SF Symbols, scroll-to-minimize, badges) | **`LiquidGlassTabView`** |
+| **Custom icons / labels** (any `ReactNode`), draggable droplet, ripple, custom animation & styling | **`LiquidGlassTabBar`** |
 
-| Want…                                                                                              | Use                       |
-| -------------------------------------------------------------------------------------------------- | ------------------------- |
-| The **exact** iOS 26 liquid glass tab bar (system look, SF Symbols, scroll-to-minimize, badges)    | **`LiquidGlassTabView`**  |
-| **Custom icons / labels** (any `ReactNode`), draggable droplet, ripple, custom animation & styling | **`LiquidGlassTabBar`**   |
-
-- **`LiquidGlassTabView`** is a thin wrapper around SwiftUI's native `TabView` on iOS 26 — you get Apple's tab bar exactly as it ships in iOS 26 apps. Icons are SF Symbol names (strings). On iOS < 26 it falls back to a `UITabBarController` (translucent system tab bar — the "previous liquid glass" look). On Android it falls back to a plain JS tab row.
-- **`LiquidGlassTabBar`** is a fully-JS tab bar built on top of `LiquidGlassView` / `UIGlassEffect`. Icons and labels are arbitrary `ReactNode` (use any icon library, emoji, images). You get the draggable droplet, ripple animation, and full styling/animation control — but it's *your* bar, not the system one.
+- **`LiquidGlassTabView`** wraps SwiftUI's native `TabView` on iOS 26 — you get Apple's tab bar exactly as it ships. Icons are SF Symbol names (strings). On iOS < 26 it falls back to `UITabBarController`. On Android it renders a plain JS row.
+- **`LiquidGlassTabBar`** is a fully-JS tab bar built on `LiquidGlassView` / `UIGlassEffect`. Icons and labels are arbitrary `ReactNode` (use any icon library, emoji, images). You get the draggable droplet, ripple animation, and full styling/animation control.
 
 If you're integrating with React Navigation and want the standard iOS tab bar UX, use **`createLiquidGlassTabNavigator`** (built on `LiquidGlassTabView`). If you want a bespoke, branded tab bar, use **`LiquidGlassTabBar`** as the navigator's `tabBar` prop.
-
-## Highlights
-
-- 💧 **`LiquidGlassTabBar`** — bottom tab bar built on iOS 26's native `UIGlassEffect`
-- 👆 **Drag-to-select** — swipe across tabs; the droplet pill follows your finger and snaps to the nearest tab on release
-- 🌊 **Droplet ripple** — tabs flex/scale as the droplet passes over them, like water deforming what's underneath
-- 🪄 **Magnify on grab** — pill grows symmetrically (top/bottom/left/right) the moment you start dragging
-- ⚙️ **Configurable animation** — spring or timing, with full config passthrough
-- 🎨 **Customizable** — tint color, active tint color, color scheme, pill border radius, snap threshold
-- 📱 **3-tier fallback** — iOS 26 liquid glass → iOS 13–25 `UIBlurEffect` materials / `UITabBarController` → plain JS row on Android
-
-Also re-exports the underlying primitives so you can build other glass UIs:
-
-- `LiquidGlassTabView` — native SwiftUI tab view (iOS 26) with `UITabBarController` fallback
-- `LiquidGlassView` — single glass surface
-- `LiquidGlassContainerView` — merges sibling glass elements (the morph effect)
-- `createLiquidGlassTabNavigator` — React Navigation integration for the native tab view
-- `isLiquidGlassSupported` — true when iOS 26 liquid glass APIs are available
-- `isLegacyGlassSupported` — true when the UIKit fallback (`UIBlurEffect` / `UITabBarController`) is available (any iOS)
 
 ## Installation
 
@@ -55,13 +65,9 @@ npm install rn-liquid-glass-bottom-tabs
 yarn add rn-liquid-glass-bottom-tabs
 ```
 
-> [!WARNING]
-> Compile your app with **Xcode ≥ 26** and **React Native ≥ 0.80**. New Architecture (Fabric) is required.
+No additional `pod install` step is needed — CocoaPods picks up the podspec automatically on the next build.
 
-> [!WARNING]
-> Not supported in [Expo Go](https://expo.dev/go) — use a development build.
-
-## Quick start
+## Quick start — `LiquidGlassTabBar` (custom, draggable)
 
 ```tsx
 import { useState } from 'react';
@@ -94,11 +100,11 @@ export function BottomTabs() {
 }
 ```
 
-Icons and labels are arbitrary `ReactNode` — bring your own icon library (Ionicons, Lucide, SF Symbols, emoji, anything).
+Icons and labels are arbitrary `ReactNode` — bring your own icon library (Ionicons, Lucide, SF Symbols, emoji, images, anything).
 
 ## Quick start — `LiquidGlassTabView` (native, system look)
 
-Use this if you want the **exact** iOS 26 liquid glass tab bar. Icons are SF Symbol names.
+Use this when you want the **exact** iOS 26 liquid glass tab bar. Icons are SF Symbol names.
 
 ```tsx
 import { useState } from 'react';
@@ -131,15 +137,15 @@ export function NativeTabs() {
 > [!IMPORTANT]
 > **Wrap each tab screen's root view in `collapsable={false}`.**
 >
-> **Problem:** `LiquidGlassTabView` (and `createLiquidGlassTabNavigator`, which is built on it) host your React Native screens inside native iOS `UIViewController`s. React Native's view-flattening optimization can collapse a screen's outermost `<View>` away to save a layer — but that leaves the hosting view controller with no view to mount, so the screen renders **blank** or with broken/stretched layout.
+> `LiquidGlassTabView` hosts your React Native screens inside native iOS `UIViewController`s. React Native's view-flattening optimization can collapse a screen's outermost `<View>` — but that leaves the host view controller with no view to mount, so the screen renders **blank** or with broken layout.
 >
-> **Solution:** Add `collapsable={false}` to the **outermost view of every screen**. This pins the root view so it can't be flattened, guaranteeing the native side always has a view to host.
+> Fix: add `collapsable={false}` to the **outermost view of every screen**:
 >
 > ```tsx
 > function HomeScreen() {
 >   return (
 >     <View collapsable={false} style={{ flex: 1 }}>
->       {/* your screen content */}
+>       {/* screen content */}
 >     </View>
 >   );
 > }
@@ -147,17 +153,17 @@ export function NativeTabs() {
 
 What you get per iOS version:
 
-| iOS version       | What renders                                                     |
-| ----------------- | ---------------------------------------------------------------- |
-| iOS 26+           | SwiftUI `TabView` with the genuine liquid glass tab bar          |
-| iOS 13–25         | UIKit `UITabBarController` with the translucent system tab bar   |
-| Android / other   | Plain JS tab row (`LiquidGlassTabViewFallback`)                  |
+| iOS version | What renders |
+| --- | --- |
+| iOS 26+ | SwiftUI `TabView` with the genuine liquid glass tab bar |
+| iOS 13–25 | UIKit `UITabBarController` with the translucent system tab bar |
+| Android / other | Plain JS tab row (`LiquidGlassTabViewFallback`) |
 
-`minimizeBehavior` (`'automatic' | 'never' | 'onScrollDown' | 'onScrollUp'`) only applies to the iOS 26 SwiftUI path; it's ignored on the legacy fallback.
+`minimizeBehavior` (`'automatic' | 'never' | 'onScrollDown' | 'onScrollUp'`) only applies on iOS 26+; it's ignored on the fallback.
 
-## Using with React Navigation — native bar (`createLiquidGlassTabNavigator`)
+## React Navigation — native bar (`createLiquidGlassTabNavigator`)
 
-If you want the **genuine** iOS 26 liquid glass tab bar wired up to React Navigation, use `createLiquidGlassTabNavigator`. It's a drop-in replacement for `createBottomTabNavigator` that renders `LiquidGlassTabView` under the hood.
+Drop-in replacement for `createBottomTabNavigator` that renders `LiquidGlassTabView` under the hood.
 
 ```tsx
 import { NavigationContainer } from '@react-navigation/native';
@@ -170,7 +176,7 @@ export function Tabs() {
     <NavigationContainer>
       <Tab.Navigator
         screenOptions={{
-          tabBarTintColor: '#FF3B30',          // selected tab tint (bar-wide)
+          tabBarTintColor: '#FF3B30',
           tabBarMinimizeBehavior: 'onScrollDown', // iOS 26 only
         }}
       >
@@ -187,11 +193,7 @@ export function Tabs() {
         <Tab.Screen
           name="Profile"
           component={ProfileScreen}
-          options={{
-            title: 'Profile',
-            sfSymbol: 'person.fill',
-            badge: '3',
-          }}
+          options={{ title: 'Profile', sfSymbol: 'person.fill', badge: '3' }}
         />
       </Tab.Navigator>
     </NavigationContainer>
@@ -200,40 +202,32 @@ export function Tabs() {
 ```
 
 > [!IMPORTANT]
-> Each screen `component` must have `collapsable={false}` on its **outermost view**, otherwise React Native may flatten the root view away and the screen renders blank inside the native view controller. See [the note above](#quick-start--liquidglasstabview-native-system-look) for the full explanation.
+> Each screen component must have `collapsable={false}` on its outermost view — see [the note above](#quick-start--liquidglasstabview-native-system-look).
+
+> [!NOTE]
+> `createLiquidGlassTabNavigator` requires `@react-navigation/native` as a peer dependency. It's marked optional — if you only use `LiquidGlassTabBar` you don't need React Navigation installed.
 
 ### Per-screen `options`
 
-| Option                   | Type                                                              | Description                                                                  |
-| ------------------------ | ----------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `title`                  | `string`                                                          | Tab label. Falls back to the route name.                                     |
-| `sfSymbol`               | `string`                                                          | SF Symbol name for the tab icon (e.g. `'house.fill'`).                       |
-| `badge`                  | `string`                                                          | Badge text shown on the tab (e.g. `'3'`, `'NEW'`).                           |
-| `tabBarTintColor`        | `ColorValue`                                                      | Selected-tab tint. Bar-wide — set in `screenOptions`, override per-screen.   |
-| `tabBarMinimizeBehavior` | `'automatic' \| 'never' \| 'onScrollDown' \| 'onScrollUp'`        | Scroll-driven minimize behavior. iOS 26 only; ignored on the legacy fallback.|
-
-### What renders per iOS version
-
-| Version          | Bar                                                                 |
-| ---------------- | ------------------------------------------------------------------- |
-| iOS 26+          | SwiftUI `TabView` with the genuine liquid glass tab bar              |
-| iOS 13–25        | UIKit `UITabBarController` with the translucent system tab bar       |
-| Android / other  | Plain JS row (`LiquidGlassTabViewFallback`)                          |
+| Option | Type | Description |
+| --- | --- | --- |
+| `title` | `string` | Tab label. Falls back to the route name. |
+| `sfSymbol` | `string` | SF Symbol name for the tab icon (e.g. `'house.fill'`). |
+| `badge` | `string` | Badge text shown on the tab (e.g. `'3'`, `'NEW'`). |
+| `tabBarTintColor` | `ColorValue` | Selected-tab tint. Bar-wide — set in `screenOptions`. |
+| `tabBarMinimizeBehavior` | `'automatic' \| 'never' \| 'onScrollDown' \| 'onScrollUp'` | Scroll-driven minimize. iOS 26 only. |
 
 ### What `tabBarTintColor` colors
 
-- **iOS 26**: selected tab's icon + label tint (`UIView.tintColor` on the SwiftUI host).
+- **iOS 26**: selected tab's icon + label tint.
 - **iOS 13–25**: `UITabBar.tintColor` — selected tab's icon/label color.
 - **Android / JS fallback**: active tab label color.
 
-The glass background itself isn't tintable — liquid glass reads from whatever is behind it. Put a colored view behind your screens if you want the bar to look tinted.
+The glass background itself isn't tintable — put a colored view behind your screens if you want the bar to look tinted.
 
-> [!NOTE]
-> `createLiquidGlassTabNavigator` requires `@react-navigation/native` as a peer dependency. It's marked optional in `peerDependenciesMeta`, so if you only use `LiquidGlassTabBar` you don't need to install React Navigation.
+## React Navigation — custom bar (`LiquidGlassTabBar`)
 
-## Using with React Navigation — custom bar (`LiquidGlassTabBar`)
-
-If you're using [`@react-navigation/bottom-tabs`](https://reactnavigation.org/docs/bottom-tab-navigator/) and want the **custom** draggable droplet bar instead of the native one, pass `LiquidGlassTabBar` as the `tabBar` prop. React Navigation handles routing, focus, deep linking, and screen lifecycles — `LiquidGlassTabBar` just renders the bar UI.
+Use `@react-navigation/bottom-tabs` and pass `LiquidGlassTabBar` as the `tabBar` prop to get the draggable droplet bar instead of the native one.
 
 ```tsx
 import { Text } from 'react-native';
@@ -255,11 +249,7 @@ function GlassTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
 
     return {
       key: route.key,
-      icon: options.tabBarIcon?.({
-        focused: false,
-        color: 'white',
-        size: 22,
-      }),
+      icon: options.tabBarIcon?.({ focused: false, color: 'white', size: 22 }),
       label: <Text style={{ color: 'white', fontSize: 13 }}>{label}</Text>,
       accessibilityLabel: options.tabBarAccessibilityLabel,
     };
@@ -308,31 +298,29 @@ export function Tabs() {
 ```
 
 Notes:
-
-- The mapping is straightforward: `state.routes` → `tabs`, `state.index` → `activeIndex`, and tab presses are forwarded through React Navigation's `navigate` (with the `tabPress` event so screens can preventDefault — used for "scroll to top on tap" patterns).
-- Pull `tabBarIcon`, `tabBarLabel`, `tabBarAccessibilityLabel` from each route's `descriptor.options` so users can configure tabs from `<Tab.Screen>` like they normally would.
-- Set `tabBarStyle: { display: 'none' }` is **not** needed — React Navigation only renders one tab bar (the one you pass via `tabBar`).
-- For the screens not to be hidden behind the floating bar, give your screens `paddingBottom: 100` (or use `useSafeAreaInsets` and add the bar height).
+- `state.routes` → `tabs`, `state.index` → `activeIndex`; tab presses go through React Navigation's `navigate` so `tabPress` events work (scroll-to-top pattern, etc.)
+- For screens not to hide behind the floating bar, add `paddingBottom: 100` (or use `useSafeAreaInsets` + bar height)
+- `tabBarStyle: { display: 'none' }` is **not** needed — React Navigation only renders the bar you pass via `tabBar`
 
 ## `LiquidGlassTabBar` props
 
-| Prop                | Type                                                                | Default              | Description                                                                                  |
-| ------------------- | ------------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------- |
-| `tabs`              | `LiquidGlassTabBarItem[]`                                           | —                    | Array of `{ key, icon?, label?, accessibilityLabel? }`                                        |
-| `activeIndex`       | `number`                                                            | —                    | Index of the currently active tab                                                            |
-| `onTabPress`        | `(index, tab) => void`                                              | —                    | Fires on tap and on drag-snap                                                                |
-| `draggable`         | `boolean`                                                           | `false`              | Enable drag-to-select with droplet ripple + magnify                                          |
-| `dragSnapThreshold` | `number` (0–1)                                                      | `0.5`                | Fraction of a tab's width the drag must cross before snapping to the next tab                |
-| `animation`         | `{ type: 'spring' \| 'timing' \| 'none'; config?: ... }`            | spring (iOS-like)    | How the pill animates between tabs. Spring / timing configs are passed through to `Animated` |
-| `pillBorderRadius`  | `number`                                                            | `999`                | Active-pill border radius. Default is fully rounded; lower for a more rectangular droplet    |
-| `effect`            | `'clear' \| 'regular' \| 'none'`                                    | `'regular'`          | Glass effect of the active pill. The bar uses `clear` to keep the pill visually distinct      |
-| `tintColor`         | `ColorValue`                                                        | `undefined`          | Tint for the bar background                                                                  |
-| `activeTintColor`   | `ColorValue`                                                        | `undefined`          | Tint for the active pill (falls back to `tintColor`)                                          |
-| `colorScheme`       | `'light' \| 'dark' \| 'system'`                                     | `'system'`           | Override the glass color scheme                                                              |
-| `spacing`           | `number`                                                            | `20`                 | Distance for the underlying `LiquidGlassContainerView` merge effect                          |
-| `style`             | `StyleProp<ViewStyle>`                                              | —                    | Outer wrapper style — use to position (e.g. absolute at the bottom)                          |
-| `tabStyle`          | `StyleProp<ViewStyle>`                                              | —                    | Style for each tab's `Pressable`                                                             |
-| `activeTabStyle`    | `StyleProp<ViewStyle>`                                              | —                    | Extra style for the active pill (merged with the animated transform)                          |
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `tabs` | `LiquidGlassTabBarItem[]` | — | Array of `{ key, icon?, label?, accessibilityLabel? }` |
+| `activeIndex` | `number` | — | Index of the currently active tab |
+| `onTabPress` | `(index, tab) => void` | — | Fires on tap and on drag-snap |
+| `draggable` | `boolean` | `false` | Enable drag-to-select with droplet ripple + magnify |
+| `dragSnapThreshold` | `number` (0–1) | `0.5` | Fraction of a tab's width the drag must cross before snapping |
+| `animation` | `LiquidGlassTabBarAnimation` | spring (iOS-like) | How the pill animates between tabs |
+| `pillBorderRadius` | `number` | `999` | Active-pill border radius. Default is fully rounded |
+| `effect` | `'clear' \| 'regular' \| 'none'` | `'regular'` | Glass effect of the active pill |
+| `tintColor` | `ColorValue` | `undefined` | Tint for the bar background |
+| `activeTintColor` | `ColorValue` | `undefined` | Tint for the active pill (falls back to `tintColor`) |
+| `colorScheme` | `'light' \| 'dark' \| 'system'` | `'system'` | Override the glass color scheme |
+| `spacing` | `number` | `20` | Distance for the `LiquidGlassContainerView` merge effect |
+| `style` | `StyleProp<ViewStyle>` | — | Outer wrapper style — use to position absolutely |
+| `tabStyle` | `StyleProp<ViewStyle>` | — | Style for each tab's `Pressable` |
+| `activeTabStyle` | `StyleProp<ViewStyle>` | — | Extra style for the active pill |
 
 ## Animation prop reference
 
@@ -345,13 +333,12 @@ type LiquidGlassTabBarAnimation =
 
 ## Lower-level primitives
 
-The package also exports the building blocks if you want to compose your own glass UIs:
-
 ```tsx
 import {
   LiquidGlassView,
   LiquidGlassContainerView,
   isLiquidGlassSupported,
+  isLegacyGlassSupported,
 } from 'rn-liquid-glass-bottom-tabs';
 
 if (!isLiquidGlassSupported) {
@@ -378,21 +365,75 @@ import { LiquidGlassView } from 'rn-liquid-glass-bottom-tabs';
 > [!NOTE]
 > **Fallback behavior** (iOS only — Android always renders a plain `View`):
 > - iOS 26+ → real liquid glass via `UIGlassEffect`
-> - iOS 13–25 → `UIBlurEffect` with system materials (`systemUltraThinMaterial` for `regular`, `systemThinMaterial` for `clear`) — the "previous liquid glass" look
-> - Use `isLiquidGlassSupported` to detect the genuine iOS 26 path; use `isLegacyGlassSupported` to detect any iOS (legacy or new). Both are `false` on Android.
+> - iOS 13–25 → `UIBlurEffect` with system materials (`systemUltraThinMaterial` for `regular`, `systemThinMaterial` for `clear`)
+> - `isLiquidGlassSupported` → `true` only on iOS 26 with `UIGlassEffect`
+> - `isLegacyGlassSupported` → `true` on any iOS (legacy or new); `false` on Android
+
+## Expo
+
+This library requires native code and **does not work in Expo Go**.
+
+**Development builds** (recommended):
+
+```bash
+npx expo install rn-liquid-glass-bottom-tabs
+npx expo prebuild        # regenerates native ios/ folder
+npx expo run:ios         # builds and runs on simulator/device
+```
+
+**Bare workflow:** follows the standard installation steps above.
+
+**Expo managed workflow:** not supported. The library requires New Architecture and Xcode 26, which Expo SDK's managed runtime doesn't yet expose.
+
+## Troubleshooting
+
+**Screen renders blank / stretched inside `LiquidGlassTabView`**
+Add `collapsable={false}` to the outermost `<View>` of each tab screen. See [the note above](#quick-start--liquidglasstabview-native-system-look).
+
+**Glass effect not showing on iOS**
+- Confirm you're running on a device or simulator with iOS 26+.
+- Check `isLiquidGlassSupported` at runtime — it returns `false` if the device runs iOS < 26 or if `UIDesignRequiresCompatibility` is set to `YES` in your `Info.plist`.
+- On iOS 13–25 you'll get the `UIBlurEffect` fallback instead (also a glass look, just not the iOS 26 morph).
+
+**Build error: "No such module 'React'"**
+Run `pod install` inside `example/ios/` (or your app's `ios/` folder) after installing.
+
+**"NativeLiquidGlassModule not found"**
+New Architecture must be enabled. Add `RCT_NEW_ARCH_ENABLED=1` to your `.xcode.env.local` (or set `newArchEnabled=true` in `android/gradle.properties`) and rebuild.
+
+**Module works on iOS but tab shows blank on first render**
+Add `collapsable={false}` to the screen root view. This is the most common issue.
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for the development workflow, commit conventions, and pull request process.
+
+**Quick start:**
+```bash
+git clone https://github.com/Kashifstar151/rn-liquid-glass-bottom-tabs.git
+cd rn-liquid-glass-bottom-tabs
+yarn                    # installs all workspace deps
+yarn example ios        # build and run the example app
+```
 
 ## Credits
 
-Built on top of [`@callstack/liquid-glass`](https://github.com/callstack/liquid-glass) by Callstack — the underlying `UIGlassEffect` Fabric component is theirs. This package adds a higher-level `LiquidGlassTabBar` with drag, ripple, and configurable animations.
+Inspired by and initially built on top of [`@callstack/liquid-glass`](https://github.com/callstack/liquid-glass) by Callstack, which pioneered the `UIGlassEffect` Fabric component approach for React Native. This package adds a higher-level `LiquidGlassTabBar` with drag-to-select, ripple, configurable animations, and a `createLiquidGlassTabNavigator` React Navigation integration.
+
+## Changelog
+
+See [CHANGELOG.md](./CHANGELOG.md) for release history.
 
 ## License
 
-MIT
+MIT © [Kashif Khan](https://github.com/Kashifstar151)
 
-## Support the project 💛
+---
 
-If this saved you time and you'd like to contribute, you can support the project on Gumroad — every bit helps keep open-source maintenance going.
+<div align="center">
 
-👉 **[kkcreek.gumroad.com/l/dqnhp](https://kkcreek.gumroad.com/l/dqnhp)**
+If this saved you time, a ⭐ on [GitHub](https://github.com/Kashifstar151/rn-liquid-glass-bottom-tabs) is hugely appreciated — it helps others discover the project.
 
-A ⭐ on the [GitHub repo](https://github.com/Kashifstar151/rn-liquid-glass-bottom-tabs) is also hugely appreciated — it helps others discover the project.
+[Support on Gumroad](https://kkcreek.gumroad.com/l/dqnhp) · [Report an issue](https://github.com/Kashifstar151/rn-liquid-glass-bottom-tabs/issues) · [Contributing](./CONTRIBUTING.md)
+
+</div>

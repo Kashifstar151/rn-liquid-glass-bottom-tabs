@@ -1,6 +1,6 @@
 {
   "name": "rn-liquid-glass-bottom-tabs",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "Native iOS 26 liquid-glass bottom tabs for React Native — draggable droplet pill, ripple animation, React Navigation integration, 3-tier fallback",
   "homepage": "https://github.com/Kashifstar151/rn-liquid-glass-bottom-tabs#readme",
   "main": "./lib/module/index.js",

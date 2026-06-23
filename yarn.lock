@@ -11921,9 +11921,9 @@ __metadata:
     turbo: ^1.10.7
     typescript: ^5.8.3
   peerDependencies:
-    "@react-navigation/native": "*"
-    react: "*"
-    react-native: "*"
+    "@react-navigation/native": ">=6.0"
+    react: ">=18.0"
+    react-native: ">=0.80"
   peerDependenciesMeta:
     "@react-navigation/native":
       optional: true
